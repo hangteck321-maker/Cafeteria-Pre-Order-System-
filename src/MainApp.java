@@ -6,6 +6,7 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
+import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -58,9 +59,17 @@ public class MainApp extends JFrame {
         contentCards.setBackground(UIStyle.BG_MAIN);
         registerModule("LOGIN", new LoginPanel(this));
         registerModule("MENU", placeholderPanel("Food Menu Management"));
-        registerModule("ORDER", placeholderPanel("Ordering System"));
+        // Ordering System - menu 
+        ArrayList<MenuItem> menuList = new ArrayList<MenuItem>();
+        menuList.add(new MenuItem("F01", "Nasi Lemak", "Food", 5.50, true));
+        menuList.add(new MenuItem("F02", "Mee Goreng", "Food", 4.50, true));
+        menuList.add(new MenuItem("F03", "Roti Canai", "Food", 1.50, false));
+        menuList.add(new MenuItem("D01", "Teh Tarik", "Drink", 2.80, true));
+        menuList.add(new MenuItem("D02", "Milo Ais", "Drink", 3.00, true));
+        registerModule("ORDER", new OrderForm(menuList));
         registerModule("PAYMENT", placeholderPanel("Payment & Receipt"));
         registerModule("ORDERS", placeholderPanel("Order Management & File Handling"));
+
 
         add(contentCards, BorderLayout.CENTER);
         add(buildStatusBar(), BorderLayout.SOUTH);
