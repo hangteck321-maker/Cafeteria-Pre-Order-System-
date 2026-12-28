@@ -1,13 +1,15 @@
 
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import javax.swing.*;
 
 /**
- * The PickupPanel class gets the customer name, pickup time, order type
- * (dine-in or takeaway) and notes.
+ * The PickupPanel class gets the customer name, order type (dine-in or
+ * takeaway), pickup time (takeaway only) and notes.
  */
 public class PickupPanel extends JPanel {
 
@@ -49,8 +51,14 @@ public class PickupPanel extends JPanel {
         add(new JLabel("Notes:"));
         add(new JScrollPane(txtNotes));
 
-        // Keyboard event: press Enter in the name field to go to pickup time
+        // Keyboard event: press Enter in the name field to go to order type
         txtName.addKeyListener(new NameKeyListener());
+
+        // Pickup time is only for takeaway, so it is disabled for dine-in
+        cmbPickup.setEnabled(false);
+        OrderTypeListener typeListener = new OrderTypeListener();
+        rdoDineIn.addActionListener(typeListener);
+        rdoTakeaway.addActionListener(typeListener);
     }
 
     public String getCustomerName() {
@@ -62,7 +70,10 @@ public class PickupPanel extends JPanel {
     }
 
     public String getPickupTime() {
-        return (String) cmbPickup.getSelectedItem();
+        if (rdoTakeaway.isSelected()) {
+            return (String) cmbPickup.getSelectedItem();
+        }
+        return "N/A";   // dine-in has no pickup time
     }
 
     public String getOrderType() {
@@ -81,6 +92,7 @@ public class PickupPanel extends JPanel {
         txtNotes.setText("");
         cmbPickup.setSelectedIndex(0);
         rdoDineIn.setSelected(true);
+        cmbPickup.setEnabled(false);
     }
 
     /**
@@ -92,7 +104,24 @@ public class PickupPanel extends JPanel {
         @Override
         public void keyPressed(KeyEvent e) {
             if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                cmbPickup.requestFocus();
+                rdoDineIn.requestFocus();
+            }
+        }
+    }
+
+    /**
+     * Private inner class that handles the event when the user picks Dine-in or
+     * Takeaway. The pickup time is only for takeaway.
+     */
+    private class OrderTypeListener implements ActionListener {
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            if (rdoTakeaway.isSelected()) {
+                cmbPickup.setEnabled(true);
+            } else {
+                cmbPickup.setSelectedIndex(0);
+                cmbPickup.setEnabled(false);
             }
         }
     }

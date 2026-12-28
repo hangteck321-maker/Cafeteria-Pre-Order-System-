@@ -65,6 +65,12 @@ public class MenuPanel extends JPanel {
         }
     }
 
+    // reload the table after the menu list is changed (Food Menu Management)
+    public void refresh() {
+        loadMenu();
+        lblSelected.setText("Selected: none");
+    }
+
     /**
      * @return The selected menu item, or null if nothing is selected.
      */

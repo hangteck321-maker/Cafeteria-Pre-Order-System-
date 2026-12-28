@@ -1,3 +1,8 @@
+
+/**
+ * The MenuItem class is the base class for the items on the menu.
+ * Food and Drink extend this class.
+ */
 public class MenuItem {
 
     private String itemID;
@@ -18,39 +23,41 @@ public class MenuItem {
         return itemID;
     }
 
-    public void setItemID(String itemID) {
-        this.itemID = itemID;
-    }
-
     public String getName() {
         return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     public String getCategory() {
         return category;
     }
 
-    public void setCategory(String category) {
-        this.category = category;
-    }
-
     public double getPrice() {
         return price;
-    }
-
-    public void setPrice(double price) {
-        this.price = price;
     }
 
     public boolean isAvailable() {
         return available;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
     public void setAvailable(boolean available) {
         this.available = available;
+    }
+
+    // Extra detail of the item. Food and Drink override this.
+    public String getDetails() {
+        return "-";
+    }
+
+    // One line of text to save this item in the menu file. Food and Drink override this.
+    public String toFileLine() {
+        return "Item|" + itemID + "|" + name + "|" + category + "|" + price + "|" + available + "|";
     }
 }

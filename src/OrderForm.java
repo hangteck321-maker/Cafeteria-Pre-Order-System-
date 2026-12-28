@@ -14,18 +14,19 @@ import java.util.ArrayList;
 import javax.swing.*;
 
 /**
- * The OrderForm class creates the ordering screen for CPOS. It is built from
- * the MenuPanel, CartPanel and PickupPanel classes.
+ * The OrderForm class creates the ordering screen for CPOS. It is a JPanel that
+ * MainApp shows with CardLayout, and it is built from the MenuPanel, CartPanel
+ * and PickupPanel classes.
  */
-public class OrderForm extends JFrame {
+public class OrderForm extends JPanel {
 
-    // Colours and font 
-    public static final String FONT_NAME = "Times New Roman";
-    public static final Color BG_COLOR = new Color(119, 184, 237);
-    public static final Color HEADER_COLOR = new Color(194, 85, 85);
-    public static final Color TITLE_COLOR = new Color(125, 6, 30);
+    // Colours and font (taken from UIStyle so all screens look the same)
+    public static final String FONT_NAME = "SansSerif";
+    public static final Color BG_COLOR = UIStyle.BG_MAIN;
+    public static final Color HEADER_COLOR = UIStyle.ACCENT;
+    public static final Color TITLE_COLOR = UIStyle.SIDEBAR_BG;
 
-    private final ArrayList<Order> orderList = new ArrayList<>();   // placed orders 
+    private final ArrayList<Order> orderList = new ArrayList<>();   // placed orders (for Payment and Order Management)
     private Order currentOrder = new Order();
 
     private final MenuPanel menuPanel;      // Menu panel
@@ -36,26 +37,22 @@ public class OrderForm extends JFrame {
     private JButton btnRemove;              // To remove an item from the cart
     private JButton btnClear;               // To clear the cart
     private JButton btnPlace;               // To place the order
-    private JButton btnClose;               // To close the form
 
     public OrderForm(ArrayList<MenuItem> menuList) {
-        setTitle("CPOS - Place Order");
-        setSize(900, 650);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
+        setBorder(UIStyle.panelPadding());
 
-        // Create the title
-        JLabel lblTitle = new JLabel("Cafeteria Pre-Ordering System", JLabel.CENTER);
+        // Create the title.
+        JLabel lblTitle = new JLabel("Ordering System", JLabel.CENTER);
         lblTitle.setFont(new Font(FONT_NAME, Font.BOLD, 20));
         lblTitle.setForeground(TITLE_COLOR);
 
-        // Create the custom panels
+        // Create the custom panels.
         menuPanel = new MenuPanel(menuList);
         cartPanel = new CartPanel();
         pickupPanel = new PickupPanel();
 
-        // Create the button panel
+        // Create the button panel.
         buildButtonPanel();
 
         JPanel centerPanel = new JPanel(new GridLayout(1, 2, 10, 10));
@@ -66,7 +63,7 @@ public class OrderForm extends JFrame {
         bottomPanel.add(pickupPanel, BorderLayout.CENTER);
         bottomPanel.add(buttonPanel, BorderLayout.SOUTH);
 
-        // Add the components to the content pane
+        // Add the components to the panel.
         add(lblTitle, BorderLayout.NORTH);
         add(centerPanel, BorderLayout.CENTER);
         add(bottomPanel, BorderLayout.SOUTH);
@@ -87,31 +84,27 @@ public class OrderForm extends JFrame {
         btnRemove = new JButton("Remove Item");
         btnClear = new JButton("Clear Cart");
         btnPlace = new JButton("Place Order");
-        btnClose = new JButton("Close");
 
-        // Register the action listeners
+        // Register the action listeners.
         btnAdd.addActionListener(new AddButtonListener());
         btnRemove.addActionListener(new RemoveButtonListener());
         btnClear.addActionListener(new ClearButtonListener());
         btnPlace.addActionListener(new PlaceButtonListener());
-        btnClose.addActionListener(new CloseButtonListener());
 
         buttonPanel.add(btnAdd);
         buttonPanel.add(btnRemove);
         buttonPanel.add(btnClear);
         buttonPanel.add(btnPlace);
-        buttonPanel.add(btnClose);
     }
 
     private void applyStyle() {
-        getContentPane().setBackground(BG_COLOR);
-        setPanelColor(getContentPane(), BG_COLOR);
+        setBackground(BG_COLOR);
+        setPanelColor(this, BG_COLOR);
 
-        styleButton(btnAdd, new Color(46, 139, 87));
-        styleButton(btnPlace, new Color(46, 139, 87));
+        styleButton(btnAdd, UIStyle.ACCENT);
+        styleButton(btnPlace, UIStyle.ACCENT);
         styleButton(btnRemove, new Color(200, 70, 60));
         styleButton(btnClear, new Color(200, 70, 60));
-        styleButton(btnClose, new Color(110, 110, 110));
 
         menuPanel.getMenuTable().getTableHeader().setBackground(HEADER_COLOR);
         menuPanel.getMenuTable().getTableHeader().setForeground(Color.WHITE);
@@ -190,8 +183,8 @@ public class OrderForm extends JFrame {
             if (currentOrder.getItems().isEmpty()) {
                 throw new IllegalArgumentException("Cart is empty. Please add at least one item.");
             }
-            if (!pickupPanel.isTimeSelected()) {
-                throw new IllegalArgumentException("Please select a pickup time.");
+            if (pickupPanel.getOrderType().equals("Takeaway") && !pickupPanel.isTimeSelected()) {
+                throw new IllegalArgumentException("Please select a pickup time for takeaway.");
             }
 
             currentOrder.setCustomerName(name);
@@ -224,7 +217,13 @@ public class OrderForm extends JFrame {
         }
     }
 
-    // Members 4 and 5 can use this to get the placed orders
+    // call this after the menu list is changed by Food Menu Management
+    public void refreshMenu() {
+        menuPanel.revalidate();
+        menuPanel.repaint();
+    }
+
+    // Payment and Order Management can use this to get the placed orders
     public ArrayList<Order> getOrderList() {
         return orderList;
     }
@@ -278,18 +277,6 @@ public class OrderForm extends JFrame {
     }
 
     /**
-     * Private inner class that handles the event when the user clicks the Close
-     * button.
-     */
-    private class CloseButtonListener implements ActionListener {
-
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            dispose();
-        }
-    }
-
-    /**
      * Private inner class that handles the event when the user double-clicks a
      * row in the menu table.
      */
@@ -301,23 +288,5 @@ public class OrderForm extends JFrame {
                 addToCart();
             }
         }
-    }
-
-    // for testing OrderForm on its own
-    public static void main(String[] args) {
-        ArrayList<MenuItem> menu = new ArrayList<>();
-        menu.add(new MenuItem("F01", "Nasi Lemak", "Food", 5.50, true));
-        menu.add(new MenuItem("F02", "Mee Goreng", "Food", 4.50, true));
-        menu.add(new MenuItem("F03", "Roti Canai", "Food", 1.50, true));
-        menu.add(new MenuItem("F04", "Nasi Goreng", "Food", 4.50, true));
-        menu.add(new MenuItem("F05", "Bihun Goreng", "Food", 4.50, true));
-        menu.add(new MenuItem("F06", "Ayam Goreng", "Food", 3.00, true));
-        menu.add(new MenuItem("D01", "Teh Tarik", "Drink", 2.80, true));
-        menu.add(new MenuItem("D02", "Milo Ais", "Drink", 3.00, true));
-        menu.add(new MenuItem("D03", "Air Mineral", "Drink", 1.00, true));
-        menu.add(new MenuItem("D04", "Teh O Ais", "Drink", 2.50, true));
-        menu.add(new MenuItem("D05", "Sirap Ais", "Drink", 2.50, true));
-
-        SwingUtilities.invokeLater(() -> new OrderForm(menu).setVisible(true));
     }
 }
