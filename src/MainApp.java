@@ -66,8 +66,11 @@ public class MainApp extends JFrame {
         menuList.add(new MenuItem("F03", "Roti Canai", "Food", 1.50, false));
         menuList.add(new MenuItem("D01", "Teh Tarik", "Drink", 2.80, true));
         menuList.add(new MenuItem("D02", "Milo Ais", "Drink", 3.00, true));
-        registerModule("ORDER", new OrderForm(menuList));
-        registerModule("PAYMENT", placeholderPanel("Payment & Receipt"));
+       OrderForm orderForm = new OrderForm(menuList);
+registerModule("ORDER", orderForm);
+
+PaymentPanel paymentPanel = new PaymentPanel(orderForm.getOrderList());
+registerModule("PAYMENT", paymentPanel);
         registerModule("ORDERS", placeholderPanel("Order Management & File Handling"));
 
 
@@ -77,15 +80,22 @@ public class MainApp extends JFrame {
     }
 
     // display regsitered module panel matching the given key
-    public void showCard(String name) {
-        int index = findModuleIndex(name);
-        if (index == -1 || modulePanels[index] == null) {
-            return;
-        }
-        cardLayout.show(contentCards, moduleKeys[index]);
-        highlightNav(moduleKeys[index]);
-        updateStatusBar(moduleKeys[index]);
+   public void showCard(String name) {
+    int index = findModuleIndex(name);
+
+    if (index == -1 || modulePanels[index] == null) {
+        return;
     }
+
+    // Refresh payment details
+    if (modulePanels[index] instanceof PaymentPanel) {
+        ((PaymentPanel) modulePanels[index]).refreshOrders();
+    }
+
+    cardLayout.show(contentCards, moduleKeys[index]);
+    highlightNav(moduleKeys[index]);
+    updateStatusBar(moduleKeys[index]);
+}
 
     // registers or replaces a JPanel module under the given card key
     public void registerModule(String key, JPanel panel) {
