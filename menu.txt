@@ -1,0 +1,11 @@
+Food|F01|Nasi Lemak|Food|5.5|true|true
+Food|F02|Mee Goreng|Food|4.5|true|true
+Food|F03|Roti Canai|Food|1.5|true|false
+Food|F04|Nasi Goreng|Food|4.5|true|true
+Food|F05|Bihun Goreng|Food|4.5|true|true
+Food|F06|Ayam Goreng|Food|3.0|true|false
+Drink|D01|Teh Tarik|Drink|2.8|true|Hot
+Drink|D02|Milo Ais|Drink|3.0|true|Cold
+Drink|D03|Air Mineral|Drink|1.0|true|Cold
+Drink|D04|Teh O Ais|Drink|2.5|true|Cold
+Drink|D05|Sirap Ais|Drink|2.5|true|Cold

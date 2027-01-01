@@ -13,6 +13,8 @@ import javax.swing.*;
  */
 public class PickupPanel extends JPanel {
 
+    private static final long serialVersionUID = 1L;
+
     private final JTextField txtName;
     private final JComboBox<String> cmbPickup;
     private final JRadioButton rdoDineIn;

@@ -1,0 +1,1 @@
+1001|ali|N/A|Dine-in|Ready||D01~Teh Tarik~Drink~2.8~true~1;D02~Milo Ais~Drink~3.0~true~1;F02~Mee Goreng~Food~4.5~true~1;F04~Nasi Goreng~Food~4.5~true~1

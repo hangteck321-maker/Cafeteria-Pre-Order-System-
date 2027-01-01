@@ -20,13 +20,15 @@ import javax.swing.*;
  */
 public class OrderForm extends JPanel {
 
+    private static final long serialVersionUID = 1L;
+
     // Colours and font (taken from UIStyle so all screens look the same)
     public static final String FONT_NAME = "SansSerif";
     public static final Color BG_COLOR = UIStyle.BG_MAIN;
     public static final Color HEADER_COLOR = UIStyle.ACCENT;
     public static final Color TITLE_COLOR = UIStyle.SIDEBAR_BG;
 
-    private final ArrayList<Order> orderList = new ArrayList<>();   // placed orders (for Payment and Order Management)
+    private final ArrayList<Order> orderList;   // placed orders (shared with Payment and Order Management)
     private Order currentOrder = new Order();
 
     private final MenuPanel menuPanel;      // Menu panel
@@ -39,6 +41,12 @@ public class OrderForm extends JPanel {
     private JButton btnPlace;               // To place the order
 
     public OrderForm(ArrayList<MenuItem> menuList) {
+        this(menuList, new ArrayList<Order>());
+    }
+
+    public OrderForm(ArrayList<MenuItem> menuList, ArrayList<Order> orderList) {
+        this.orderList = orderList;
+
         setLayout(new BorderLayout(10, 10));
         setBorder(UIStyle.panelPadding());
 
@@ -192,6 +200,7 @@ public class OrderForm extends JPanel {
             currentOrder.setOrderType(pickupPanel.getOrderType());
             currentOrder.setNotes(pickupPanel.getNotes());
             orderList.add(currentOrder);
+            OrderFileManager.saveOrders(orderList);
 
             String message = """
                     Order placed successfully!
@@ -219,8 +228,7 @@ public class OrderForm extends JPanel {
 
     // call this after the menu list is changed by Food Menu Management
     public void refreshMenu() {
-        menuPanel.revalidate();
-        menuPanel.repaint();
+        menuPanel.refresh();
     }
 
     // Payment and Order Management can use this to get the placed orders

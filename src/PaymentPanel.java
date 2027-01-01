@@ -1,3 +1,4 @@
+
 import java.awt.*;
 import java.io.*;
 import java.util.*;
@@ -6,6 +7,8 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
 
 public class PaymentPanel extends JPanel {
+
+    private static final long serialVersionUID = 1L;
     private final ArrayList<Order> orderList;
     private final HashMap<Integer, Receipt> receipts = new HashMap<>();
 
@@ -28,12 +31,16 @@ public class PaymentPanel extends JPanel {
     private final DefaultTableModel model = new DefaultTableModel(
             new String[]{"Item", "Qty", "Subtotal"}, 0) {
         @Override
-        public boolean isCellEditable(int row, int column) { return false; }
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
     };
     private boolean refreshing;
 
     public PaymentPanel(ArrayList<Order> orderList) {
-        if (orderList == null) throw new IllegalArgumentException("Order list is required.");
+        if (orderList == null) {
+            throw new IllegalArgumentException("Order list is required.");
+        }
         this.orderList = orderList;
 
         setLayout(new BorderLayout(10, 10));
@@ -59,9 +66,12 @@ public class PaymentPanel extends JPanel {
         JPanel summary = section("Order Summary");
         JPanel details = new JPanel(new GridLayout(3, 2, 4, 3));
         details.setOpaque(false);
-        details.add(label("Customer:")); details.add(lblCustomer);
-        details.add(label("Order type:")); details.add(lblType);
-        details.add(label("Pickup time:")); details.add(lblPickup);
+        details.add(label("Customer:"));
+        details.add(lblCustomer);
+        details.add(label("Order type:"));
+        details.add(lblType);
+        details.add(label("Pickup time:"));
+        details.add(lblPickup);
         summary.add(details, BorderLayout.NORTH);
 
         JTable table = new JTable(model);
@@ -81,12 +91,18 @@ public class PaymentPanel extends JPanel {
         JPanel payment = section("Payment Details");
         JPanel fields = new JPanel(new GridLayout(6, 2, 6, 5));
         fields.setOpaque(false);
-        fields.add(label("Subtotal:")); fields.add(lblSubtotal);
-        fields.add(label("Tax (" + Math.round(Order.TAX_RATE * 100) + "%):")); fields.add(lblTax);
-        fields.add(label("Total due:")); fields.add(lblTotal);
-        fields.add(label("Payment method:")); fields.add(cmbMethod);
-        fields.add(label("Amount paid (RM):")); fields.add(txtAmount);
-        fields.add(label("Change:")); fields.add(lblChange);
+        fields.add(label("Subtotal:"));
+        fields.add(lblSubtotal);
+        fields.add(label("Tax (" + Math.round(Order.TAX_RATE * 100) + "%):"));
+        fields.add(lblTax);
+        fields.add(label("Total due:"));
+        fields.add(lblTotal);
+        fields.add(label("Payment method:"));
+        fields.add(cmbMethod);
+        fields.add(label("Amount paid (RM):"));
+        fields.add(txtAmount);
+        fields.add(label("Change:"));
+        fields.add(lblChange);
         lblTotal.setFont(UIStyle.BODY_FONT.deriveFont(Font.BOLD));
         lblChange.setFont(UIStyle.BODY_FONT.deriveFont(Font.BOLD));
         payment.add(fields, BorderLayout.CENTER);
@@ -117,15 +133,21 @@ public class PaymentPanel extends JPanel {
 
         // Event handling: select order/method,refresh,click Pay,Enter,save.
         cmbOrder.addActionListener(e -> {
-            if (!refreshing) displayOrder();
+            if (!refreshing) {
+                displayOrder();
+            }
         });
         cmbMethod.addActionListener(e -> {
-            if (!refreshing) updatePaymentMethod();
+            if (!refreshing) {
+                updatePaymentMethod();
+            }
         });
         btnRefresh.addActionListener(e -> refreshOrders());
         btnPay.addActionListener(e -> processPayment());
         txtAmount.addActionListener(e -> {
-            if (btnPay.isEnabled()) processPayment();
+            if (btnPay.isEnabled()) {
+                processPayment();
+            }
         });
         btnSave.addActionListener(e -> saveReceipt());
 
@@ -153,15 +175,18 @@ public class PaymentPanel extends JPanel {
         button.setFocusPainted(false);
     }
 
-   
     public void refreshOrders() {
         Integer previousID = (Integer) cmbOrder.getSelectedItem();
         refreshing = true;
         cmbOrder.removeAllItems();
         for (Order order : orderList) {
-            if (!order.getItems().isEmpty()) cmbOrder.addItem(order.getOrderID());
+            if (!order.getItems().isEmpty()) {
+                cmbOrder.addItem(order.getOrderID());
+            }
         }
-        if (previousID != null) cmbOrder.setSelectedItem(previousID);
+        if (previousID != null) {
+            cmbOrder.setSelectedItem(previousID);
+        }
         if (previousID == null && cmbOrder.getItemCount() > 0) {
             cmbOrder.setSelectedIndex(cmbOrder.getItemCount() - 1);
         }
@@ -173,7 +198,9 @@ public class PaymentPanel extends JPanel {
         Integer id = (Integer) cmbOrder.getSelectedItem();
         if (id != null) {
             for (Order order : orderList) {
-                if (order.getOrderID() == id) return order;
+                if (order.getOrderID() == id) {
+                    return order;
+                }
             }
         }
         return null;
@@ -207,7 +234,9 @@ public class PaymentPanel extends JPanel {
             lblCustomer.setText(receipt.getCustomerName());
             lblType.setText(receipt.getOrderType());
             lblPickup.setText(receipt.getPickupTime());
-            for (String[] row : receipt.getItemRows()) model.addRow(row);
+            for (String[] row : receipt.getItemRows()) {
+                model.addRow(row);
+            }
             lblSubtotal.setText(Payment.format(paid.getSubtotal()));
             lblTax.setText(Payment.format(paid.getTax()));
             lblTotal.setText(Payment.format(paid.getTotal()));
@@ -225,7 +254,7 @@ public class PaymentPanel extends JPanel {
             lblPickup.setText(order.getPickupTime());
             for (OrderItem item : order.getItems()) {
                 model.addRow(new Object[]{item.getItem().getName(), item.getQuantity(),
-                        Payment.format(item.getSubtotal())});
+                    Payment.format(item.getSubtotal())});
             }
             lblSubtotal.setText(Payment.format(order.getSubtotal()));
             lblTax.setText(Payment.format(order.getTax()));
@@ -257,7 +286,9 @@ public class PaymentPanel extends JPanel {
     private void processPayment() {
         try {
             Order order = getSelectedOrder();
-            if (order == null) throw new IllegalArgumentException("Please select an order.");
+            if (order == null) {
+                throw new IllegalArgumentException("Please select an order.");
+            }
             if (isPaid(order.getOrderID())) {
                 throw new IllegalArgumentException("This order has already been paid.");
             }
@@ -268,7 +299,7 @@ public class PaymentPanel extends JPanel {
 
             // Record payment only after validation and receipt generation succeed.
             receipts.put(order.getOrderID(), receipt);
-            
+
             displayOrder();
         } catch (IllegalArgumentException ex) {
             lblStatus.setText("Payment unsuccessful: " + ex.getMessage());
@@ -279,12 +310,16 @@ public class PaymentPanel extends JPanel {
     private void saveReceipt() {
         Order order = getSelectedOrder();
         Receipt receipt = order == null ? null : getReceiptFor(order.getOrderID());
-        if (receipt == null) return;
+        if (receipt == null) {
+            return;
+        }
 
         JFileChooser chooser = new JFileChooser();
         chooser.setFileFilter(new FileNameExtensionFilter("Text receipt (*.txt)", "txt"));
         chooser.setSelectedFile(new File("receipt_" + order.getOrderID() + ".txt"));
-        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
 
         File file = chooser.getSelectedFile();
         if (!file.getName().toLowerCase().endsWith(".txt")) {
@@ -292,7 +327,9 @@ public class PaymentPanel extends JPanel {
         }
         if (file.exists() && JOptionPane.showConfirmDialog(this,
                 "Replace the existing receipt file?", "Confirm Save",
-                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
 
         try {
             receipt.saveTo(file.toPath());

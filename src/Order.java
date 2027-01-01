@@ -20,6 +20,15 @@ public class Order {
         status = "Pending";
     }
 
+    // used when an order is loaded from the file, so it keeps its old ID
+    public Order(int orderID) {
+        this.orderID = orderID;
+        status = "Pending";
+        if (orderID > counter) {
+            counter = orderID;   // the next new order gets a bigger ID
+        }
+    }
+
     // add item; if the same item is already in the cart, increase its quantity
     public void addItem(MenuItem item, int qty) {
         for (OrderItem oi : items) {

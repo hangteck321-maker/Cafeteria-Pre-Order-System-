@@ -1,3 +1,4 @@
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -79,7 +80,7 @@ public class OrderFileManager {
                     continue;
                 }
 
-                Order order = new Order();
+                Order order = new Order(Integer.parseInt(parts[0]));   // keep the saved order ID
                 order.setCustomerName(parts[1]);
                 order.setPickupTime(parts[2]);
                 order.setOrderType(parts[3]);

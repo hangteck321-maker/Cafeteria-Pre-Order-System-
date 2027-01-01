@@ -1,1 +1,0 @@
-1001|Ali|12:00 PM|Takeaway|Pending|Less spicy|F01~Nasi Lemak~Food~5.5~true~2;D01~Teh Tarik~Drink~2.8~true~1

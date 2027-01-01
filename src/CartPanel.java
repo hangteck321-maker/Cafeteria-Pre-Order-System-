@@ -11,6 +11,8 @@ import javax.swing.table.DefaultTableModel;
  */
 public class CartPanel extends JPanel {
 
+    private static final long serialVersionUID = 1L;
+
     private final DefaultTableModel cartModel;
     private final JTable cartTable;
     private final JLabel lblSubtotal;

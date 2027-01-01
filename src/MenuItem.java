@@ -5,9 +5,9 @@
  */
 public class MenuItem {
 
-    private String itemID;
+    private final String itemID;
     private String name;
-    private String category;
+    private final String category;
     private double price;
     private boolean available;
 

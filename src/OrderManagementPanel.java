@@ -1,3 +1,4 @@
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
@@ -7,10 +8,12 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * Member 5: Order Management & File Handling Panel.
- * Uses JPanel (not JFrame) so Member 1 can plug it into CardLayout.
+ * Member 5: Order Management & File Handling Panel. Uses JPanel (not JFrame) so
+ * Member 1 can plug it into CardLayout.
  */
 public class OrderManagementPanel extends JPanel {
+
+    private static final long serialVersionUID = 1L;
 
     private final ArrayList<Order> orderList;
     private final ArrayList<Order> displayedOrders = new ArrayList<>();
@@ -22,7 +25,7 @@ public class OrderManagementPanel extends JPanel {
     private final JComboBox<String> cmbUpdateStatus;
 
     private static final String[] STATUS_OPTIONS = {
-            "Pending", "Preparing", "Ready", "Completed", "Cancelled"
+        "Pending", "Preparing", "Ready", "Completed", "Cancelled"
     };
 
     public OrderManagementPanel(ArrayList<Order> orderList) {
@@ -41,8 +44,8 @@ public class OrderManagementPanel extends JPanel {
         filterPanel.setOpaque(false);
 
         txtSearch = new JTextField(16);
-        cmbFilterStatus = new JComboBox<>(new String[] {
-                "All", "Pending", "Preparing", "Ready", "Completed", "Cancelled"
+        cmbFilterStatus = new JComboBox<>(new String[]{
+            "All", "Pending", "Preparing", "Ready", "Completed", "Cancelled"
         });
         JButton btnSearch = new JButton("Search");
         JButton btnReset = new JButton("Reset");
@@ -61,7 +64,7 @@ public class OrderManagementPanel extends JPanel {
 
         // 2. CENTER: Orders Table
         tableModel = new DefaultTableModel(
-                new String[] { "Order ID", "Customer", "Pickup Time", "Type", "Total (RM)", "Status" }, 0) {
+                new String[]{"Order ID", "Customer", "Pickup Time", "Type", "Total (RM)", "Status"}, 0) {
             @Override
             public boolean isCellEditable(int row, int col) {
                 return false;
@@ -132,8 +135,8 @@ public class OrderManagementPanel extends JPanel {
     }
 
     /**
-     * Refresh the table based on search keyword and status filter.
-     * Member 1 can also call this when switching to this CardLayout panel.
+     * Refresh the table based on search keyword and status filter. Member 1 can
+     * also call this when switching to this CardLayout panel.
      */
     public void refreshTable() {
         tableModel.setRowCount(0);
@@ -154,13 +157,13 @@ public class OrderManagementPanel extends JPanel {
 
             if (matchesStatus && matchesKeyword) {
                 displayedOrders.add(o);
-                tableModel.addRow(new Object[] {
-                        o.getOrderID(),
-                        o.getCustomerName(),
-                        o.getPickupTime(),
-                        o.getOrderType(),
-                        String.format("%.2f", o.getTotal()),
-                        o.getStatus()
+                tableModel.addRow(new Object[]{
+                    o.getOrderID(),
+                    o.getCustomerName(),
+                    o.getPickupTime(),
+                    o.getOrderType(),
+                    String.format("%.2f", o.getTotal()),
+                    o.getStatus()
                 });
             }
         }

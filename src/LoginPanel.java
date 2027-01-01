@@ -1,3 +1,4 @@
+
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -20,12 +21,14 @@ import javax.swing.JTextField;
  * session state before switching to the next module.
  */
 public class LoginPanel extends JPanel {
-    private MainApp mainApp;
-    private JTextField userField;
-    private JPasswordField passwordField;
-    private JComboBox<String> roleCombo;
-    private JButton loginButton;
-    private JButton clearButton;
+
+    private static final long serialVersionUID = 1L;
+    private final MainApp mainApp;
+    private final JTextField userField;
+    private final JPasswordField passwordField;
+    private final JComboBox<String> roleCombo;
+    private final JButton loginButton;
+    private final JButton clearButton;
 
     public LoginPanel(MainApp mainApp) {
         this.mainApp = mainApp;
@@ -63,7 +66,7 @@ public class LoginPanel extends JPanel {
         passwordField = new JPasswordField(16);
         passwordField.setFont(UIStyle.BODY_FONT);
 
-        String[] roles = { "Student", "Staff", "Admin" };
+        String[] roles = {"Student", "Staff", "Admin"};
         roleCombo = new JComboBox<String>(roles);
         roleCombo.setFont(UIStyle.BODY_FONT);
 
@@ -125,6 +128,7 @@ public class LoginPanel extends JPanel {
     }
 
     private class LoginActionListener implements ActionListener {
+
         public void actionPerformed(ActionEvent e) {
             String userId = userField.getText().trim();
             String password = new String(passwordField.getPassword()).trim();
@@ -151,6 +155,7 @@ public class LoginPanel extends JPanel {
     }
 
     private class ClearActionListener implements ActionListener {
+
         public void actionPerformed(ActionEvent e) {
             userField.setText("");
             passwordField.setText("");

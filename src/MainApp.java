@@ -1,3 +1,4 @@
+
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -6,6 +7,7 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
+import java.io.IOException;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -20,17 +22,21 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
 // MainApp.java acts as main JFrame for CPOS, switching between modular JPanel screens using CardLayout 
-
 public class MainApp extends JFrame {
+
+    private static final long serialVersionUID = 1L;
 
     private static final int MODULE_COUNT = 5;
 
-    private CardLayout cardLayout;
-    private JPanel contentCards;
-    private String[] moduleKeys;
-    private JPanel[] modulePanels;
-    private JButton[] navButtons;
-    private JLabel statusLabel;
+    private final CardLayout cardLayout;
+    private final JPanel contentCards;
+    private final String[] moduleKeys;
+    private final JPanel[] modulePanels;
+    private final JButton[] navButtons;
+    private final JLabel statusLabel;
+
+    // food menu shared by Food Menu Management and Ordering
+    private final ArrayList<MenuItem> menuList = new ArrayList<MenuItem>();
 
     private String currentUser;
     private String currentRole;
@@ -45,7 +51,7 @@ public class MainApp extends JFrame {
 
         cardLayout = new CardLayout();
         contentCards = new JPanel(cardLayout);
-        moduleKeys = new String[] { "LOGIN", "MENU", "ORDER", "PAYMENT", "ORDERS" };
+        moduleKeys = new String[]{"LOGIN", "MENU", "ORDER", "PAYMENT", "ORDERS"};
         modulePanels = new JPanel[MODULE_COUNT];
         navButtons = new JButton[MODULE_COUNT];
 
@@ -58,21 +64,15 @@ public class MainApp extends JFrame {
 
         contentCards.setBackground(UIStyle.BG_MAIN);
         registerModule("LOGIN", new LoginPanel(this));
-        registerModule("MENU", placeholderPanel("Food Menu Management"));
-        // Ordering System - menu 
-        ArrayList<MenuItem> menuList = new ArrayList<MenuItem>();
-        menuList.add(new MenuItem("F01", "Nasi Lemak", "Food", 5.50, true));
-        menuList.add(new MenuItem("F02", "Mee Goreng", "Food", 4.50, true));
-        menuList.add(new MenuItem("F03", "Roti Canai", "Food", 1.50, false));
-        menuList.add(new MenuItem("D01", "Teh Tarik", "Drink", 2.80, true));
-        menuList.add(new MenuItem("D02", "Milo Ais", "Drink", 3.00, true));
-       OrderForm orderForm = new OrderForm(menuList);
-registerModule("ORDER", orderForm);
+        // Food menu is loaded from menu.txt (shared by Food Menu Management and Ordering)
+        loadMenu();
+        registerModule("MENU", new MenuForm(menuList));
+        // Orders are loaded from orders.txt and shared by Ordering, Payment and Order Management
+        ArrayList<Order> orderList = OrderFileManager.loadOrders();
 
-PaymentPanel paymentPanel = new PaymentPanel(orderForm.getOrderList());
-registerModule("PAYMENT", paymentPanel);
-        registerModule("ORDERS", placeholderPanel("Order Management & File Handling"));
-
+        registerModule("ORDER", new OrderForm(menuList, orderList));
+        registerModule("PAYMENT", new PaymentPanel(orderList));
+        registerModule("ORDERS", new OrderManagementPanel(orderList));
 
         add(contentCards, BorderLayout.CENTER);
         add(buildStatusBar(), BorderLayout.SOUTH);
@@ -80,22 +80,32 @@ registerModule("PAYMENT", paymentPanel);
     }
 
     // display regsitered module panel matching the given key
-   public void showCard(String name) {
-    int index = findModuleIndex(name);
+    public void showCard(String name) {
+        int index = findModuleIndex(name);
 
-    if (index == -1 || modulePanels[index] == null) {
-        return;
+        if (index == -1 || modulePanels[index] == null) {
+            return;
+        }
+
+        // Refresh payment details
+        // Refresh the menu in the ordering screen
+        if (modulePanels[index] instanceof OrderForm orderForm) {
+            orderForm.refreshMenu();
+        }
+
+        if (modulePanels[index] instanceof PaymentPanel paymentPanel) {
+            paymentPanel.refreshOrders();
+        }
+
+        // Refresh the order management table
+        if (modulePanels[index] instanceof OrderManagementPanel orderManagementPanel) {
+            orderManagementPanel.refreshTable();
+        }
+
+        cardLayout.show(contentCards, moduleKeys[index]);
+        highlightNav(moduleKeys[index]);
+        updateStatusBar(moduleKeys[index]);
     }
-
-    // Refresh payment details
-    if (modulePanels[index] instanceof PaymentPanel) {
-        ((PaymentPanel) modulePanels[index]).refreshOrders();
-    }
-
-    cardLayout.show(contentCards, moduleKeys[index]);
-    highlightNav(moduleKeys[index]);
-    updateStatusBar(moduleKeys[index]);
-}
 
     // registers or replaces a JPanel module under the given card key
     public void registerModule(String key, JPanel panel) {
@@ -124,6 +134,36 @@ registerModule("PAYMENT", paymentPanel);
             screenPart = currentText.substring(pipeIndex).trim();
         }
         statusLabel.setText(currentUser + " (" + currentRole + ") " + screenPart);
+    }
+
+    // load the menu from menu.txt; if the file does not exist yet, use the sample menu
+    private void loadMenu() {
+        try {
+            if (!MenuFileHandler.load(menuList)) {
+                loadSampleMenu();
+                MenuFileHandler.save(menuList);
+            }
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "The menu file could not be read. The sample menu is used.",
+                    "File Error", JOptionPane.ERROR_MESSAGE);
+            menuList.clear();
+            loadSampleMenu();
+        }
+    }
+
+    private void loadSampleMenu() {
+        menuList.add(new Food("F01", "Nasi Lemak", 5.50, true, true));
+        menuList.add(new Food("F02", "Mee Goreng", 4.50, true, true));
+        menuList.add(new Food("F03", "Roti Canai", 1.50, true, false));
+        menuList.add(new Food("F04", "Nasi Goreng", 4.50, true, true));
+        menuList.add(new Food("F05", "Bihun Goreng", 4.50, true, true));
+        menuList.add(new Food("F06", "Ayam Goreng", 3.00, true, false));
+        menuList.add(new Drink("D01", "Teh Tarik", 2.80, true, "Hot"));
+        menuList.add(new Drink("D02", "Milo Ais", 3.00, true, "Cold"));
+        menuList.add(new Drink("D03", "Air Mineral", 1.00, true, "Cold"));
+        menuList.add(new Drink("D04", "Teh O Ais", 2.50, true, "Cold"));
+        menuList.add(new Drink("D05", "Sirap Ais", 2.50, true, "Cold"));
     }
 
     private int findModuleIndex(String key) {
@@ -186,10 +226,10 @@ registerModule("PAYMENT", paymentPanel);
 
         JMenu navMenu = new JMenu("Modules");
         String[][] items = {
-                { "Food Menu", "MENU" },
-                { "Ordering", "ORDER" },
-                { "Payment & Receipt", "PAYMENT" },
-                { "Order Management", "ORDERS" }
+            {"Food Menu", "MENU"},
+            {"Ordering", "ORDER"},
+            {"Payment & Receipt", "PAYMENT"},
+            {"Order Management", "ORDERS"}
         };
 
         for (int i = 0; i < items.length; i++) {
@@ -217,11 +257,11 @@ registerModule("PAYMENT", paymentPanel);
         sidebar.setBorder(UIStyle.panelPadding());
 
         String[] labels = {
-                "Login / Welcome",
-                "Food Menu",
-                "Ordering",
-                "Payment & Receipt",
-                "Order Management"
+            "Login / Welcome",
+            "Food Menu",
+            "Ordering",
+            "Payment & Receipt",
+            "Order Management"
         };
 
         for (int i = 0; i < MODULE_COUNT; i++) {
@@ -262,6 +302,7 @@ registerModule("PAYMENT", paymentPanel);
 
     // private inner class for switching module cards
     private class NavigationListener implements ActionListener {
+
         private final String targetCard;
 
         public NavigationListener(String targetCard) {
@@ -275,6 +316,7 @@ registerModule("PAYMENT", paymentPanel);
 
     // private inner class for closing appplication window
     private class ExitListener implements ActionListener {
+
         public void actionPerformed(ActionEvent e) {
             dispose();
         }
@@ -282,6 +324,7 @@ registerModule("PAYMENT", paymentPanel);
 
     // private inner class showing the project info dialog
     private class AboutListener implements ActionListener {
+
         public void actionPerformed(ActionEvent e) {
             JOptionPane.showMessageDialog(
                     MainApp.this,

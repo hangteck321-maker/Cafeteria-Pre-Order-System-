@@ -14,6 +14,8 @@ import javax.swing.table.DefaultTableModel;
  */
 public class MenuPanel extends JPanel {
 
+    private static final long serialVersionUID = 1L;
+
     private final ArrayList<MenuItem> menuList;
     private final DefaultTableModel menuModel;
     private final JTable menuTable;
