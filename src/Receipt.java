@@ -60,6 +60,20 @@ public class Receipt {
         receiptText = text.toString();
     }
 
+    // Restore the exact receipt snapshot from payments.txt after restarting.
+    Receipt(Payment payment, String customerName, String pickupTime, String orderType,
+            String[][] itemRows, String receiptText) {
+        this.payment = payment;
+        this.customerName = customerName;
+        this.pickupTime = pickupTime;
+        this.orderType = orderType;
+        this.itemRows = new String[itemRows.length][];
+        for (int i = 0; i < itemRows.length; i++) {
+            this.itemRows[i] = itemRows[i].clone();
+        }
+        this.receiptText = receiptText;
+    }
+
     public Payment getPayment() { return payment; }
     public String getCustomerName() { return customerName; }
     public String getPickupTime() { return pickupTime; }
