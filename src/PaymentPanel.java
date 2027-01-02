@@ -1,4 +1,3 @@
-
 import java.awt.*;
 import java.io.*;
 import java.util.*;
@@ -36,6 +35,7 @@ public class PaymentPanel extends JPanel {
         }
     };
     private boolean refreshing;
+    private boolean paymentFileAvailable = true;
 
     public PaymentPanel(ArrayList<Order> orderList) {
         if (orderList == null) {
@@ -176,6 +176,19 @@ public class PaymentPanel extends JPanel {
     }
 
     public void refreshOrders() {
+        try {
+            HashMap<Integer, Receipt> saved = PaymentFileHandler.load();
+            receipts.clear();
+            receipts.putAll(saved);
+            // Do not reuse a paid order ID even if that archived order was deleted.
+            for (int id : receipts.keySet()) {
+                Order.reserveOrderID(id);
+            }
+            paymentFileAvailable = true;
+        } catch (IOException ex) {
+            paymentFileAvailable = false;
+        }
+
         Integer previousID = (Integer) cmbOrder.getSelectedItem();
         refreshing = true;
         cmbOrder.removeAllItems();
@@ -267,7 +280,8 @@ public class PaymentPanel extends JPanel {
     private void updatePaymentMethod() {
         Order order = getSelectedOrder();
         boolean cancelled = order != null && "Cancelled".equalsIgnoreCase(order.getStatus());
-        boolean unpaid = order != null && !isPaid(order.getOrderID()) && !cancelled;
+        boolean unpaid = paymentFileAvailable && order != null
+                && !isPaid(order.getOrderID()) && !cancelled;
         boolean cash = Payment.CASH.equals(cmbMethod.getSelectedItem());
 
         cmbMethod.setEnabled(unpaid);
@@ -278,13 +292,19 @@ public class PaymentPanel extends JPanel {
         } else if (order == null || (unpaid && cash)) {
             txtAmount.setText("");
         }
-        if (cancelled && !isPaid(order.getOrderID())) {
+        if (!paymentFileAvailable) {
+            lblStatus.setText("Cannot read payments.txt. Payments disabled; check the file and refresh.");
+            lblStatus.setForeground(new Color(165, 36, 36));
+        } else if (cancelled && !isPaid(order.getOrderID())) {
             lblStatus.setText("Cancelled orders cannot be paid.");
         }
     }
 
     private void processPayment() {
         try {
+            if (!paymentFileAvailable) {
+                throw new IllegalArgumentException("Payment records are unavailable. Refresh orders first.");
+            }
             Order order = getSelectedOrder();
             if (order == null) {
                 throw new IllegalArgumentException("Please select an order.");
@@ -297,10 +317,26 @@ public class PaymentPanel extends JPanel {
                     (String) cmbMethod.getSelectedItem(), txtAmount.getText());
             Receipt receipt = new Receipt(order, payment);
 
-            // Record payment only after validation and receipt generation succeed.
-            receipts.put(order.getOrderID(), receipt);
+            // Reload before saving to retain existing receipts and check for duplicates.
+            HashMap<Integer, Receipt> updated = PaymentFileHandler.load();
+            if (updated.containsKey(order.getOrderID())) {
+                receipts.clear();
+                receipts.putAll(updated);
+                displayOrder();
+                throw new IllegalArgumentException("This order has already been paid.");
+            }
+            updated.put(order.getOrderID(), receipt);
 
+            // Save first. Never report PAID if the completed payment cannot be recorded.
+            PaymentFileHandler.save(updated);
+            receipts.clear();
+            receipts.putAll(updated);
             displayOrder();
+        } catch (IOException ex) {
+            paymentFileAvailable = false;
+            updatePaymentMethod();
+            lblStatus.setText("Payment not confirmed: cannot save or read payments.txt. Refresh and retry.");
+            lblStatus.setForeground(new Color(165, 36, 36));
         } catch (IllegalArgumentException ex) {
             lblStatus.setText("Payment unsuccessful: " + ex.getMessage());
             lblStatus.setForeground(new Color(165, 36, 36));
