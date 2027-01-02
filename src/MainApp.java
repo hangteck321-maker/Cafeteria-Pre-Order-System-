@@ -1,4 +1,3 @@
-
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -70,8 +69,10 @@ public class MainApp extends JFrame {
         // Orders are loaded from orders.txt and shared by Ordering, Payment and Order Management
         ArrayList<Order> orderList = OrderFileManager.loadOrders();
 
+        // Load saved payment IDs before creating the next order.
+        PaymentPanel paymentPanel = new PaymentPanel(orderList);
         registerModule("ORDER", new OrderForm(menuList, orderList));
-        registerModule("PAYMENT", new PaymentPanel(orderList));
+        registerModule("PAYMENT", paymentPanel);
         registerModule("ORDERS", new OrderManagementPanel(orderList));
 
         add(contentCards, BorderLayout.CENTER);
