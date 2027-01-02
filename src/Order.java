@@ -1,4 +1,3 @@
-
 import java.util.ArrayList;
 
 public class Order {
@@ -6,6 +5,11 @@ public class Order {
     public static final double TAX_RATE = 0.06;   // 6% tax (change here if your group uses another rate)
 
     private static int counter = 1000;
+
+    // Reserve IDs of already-paid orders, including archived orders.
+    static void reserveOrderID(int orderID) {
+        counter = Math.max(counter, orderID);
+    }
 
     private final int orderID;
     private String customerName;
