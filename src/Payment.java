@@ -5,7 +5,7 @@ import java.util.Locale;
 
 public class Payment {
     public static final String CASH = "Cash";
-    public static final String EWALLET = "E-Wallet (Simulation)";
+    public static final String EWALLET = "E-Wallet";
 
     private final int orderID;
     private final String method;
@@ -44,7 +44,7 @@ public class Payment {
                 throw new IllegalArgumentException("Insufficient payment. Total due: " + format(total));
             }
         } else if (EWALLET.equals(method)) {
-            // Simulation only: no actual bank or payment gateway is contacted.
+            
             amountPaid = total;
         } else {
             throw new IllegalArgumentException("Please select a payment method.");
@@ -52,6 +52,25 @@ public class Payment {
 
         change = amountPaid.subtract(total);
         paidAt = LocalDateTime.now();
+    }
+
+    // Restore a completed payment from the saved receipt, not from current menu prices.
+    Payment(int orderID, String method, BigDecimal subtotal, BigDecimal tax,
+            BigDecimal total, BigDecimal amountPaid, LocalDateTime paidAt) {
+        if (orderID <= 0 || (!CASH.equals(method) && !EWALLET.equals(method))
+                || subtotal.signum() < 0 || tax.signum() < 0 || total.signum() < 0
+                || amountPaid.compareTo(total) < 0
+                || (EWALLET.equals(method) && amountPaid.compareTo(total) != 0)) {
+            throw new IllegalArgumentException("Invalid saved payment.");
+        }
+        this.orderID = orderID;
+        this.method = method;
+        this.subtotal = subtotal;
+        this.tax = tax;
+        this.total = total;
+        this.amountPaid = amountPaid;
+        this.change = amountPaid.subtract(total);
+        this.paidAt = paidAt;
     }
 
     // Round to two decimal places before comparing and calculating cash change.
